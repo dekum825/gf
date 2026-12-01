@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Something Just For You</title>
+  <!-- Google Fonts: Playfair Display (Romantic Serif), Caveat (Handwritten), Quicksand (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: {
+              50: '#FFF0F5',
+              100: '#FFE4EC',
+              200: '#FFD1E1',
+              300: '#F5B5CA',
+              400: '#FF69B4',
+              500: '#E75480',
+              600: '#C9184A',
+            },
+            roseDust: '#D88BA2',
+            cream: '#FFFBF7',
+            berry: {
+              700: '#6D2E4B',
+              800: '#58223C',
+              900: '#4A1C32',
+            },
+            spotify: {
+              green: '#1DB954',
+              dark: '#121212',
+              card: '#181818',
+              elevated: '#242424',
+            },
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            hand: ['"Caveat"', 'cursive'],
+            sans: ['"Quicksand"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            scrapbook: '0 14px 35px -10px rgba(74, 28, 50, 0.14), 0 4px 12px -4px rgba(74, 28, 50, 0.08)',
+            polaroid: '0 12px 26px -6px rgba(74, 28, 50, 0.18), 0 2px 6px rgba(74, 28, 50, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       SCRAPBOOK PAPER TEXTURE & ATMOSPHERE
+       ============================================================ */
+    body {
+      background-color: #FDF2F5;
+      background-image:
+        radial-gradient(rgba(216, 139, 162, 0.18) 1px, transparent 1px),
+        linear-gradient(125deg, rgba(255, 255, 255, 0.5) 0%, transparent 28%, rgba(216, 139, 162, 0.09) 50%, transparent 72%, rgba(255, 255, 255, 0.45) 100%),
+        linear-gradient(215deg, rgba(255, 251, 247, 0.88) 0%, rgba(253, 236, 241, 0.92) 50%, rgba(250, 215, 226, 0.58) 100%);
+      background-size: 24px 24px, 100% 100%, 100% 100%;
+      color: #4A1C32;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle paper grain & double-border scrapbook card */
+    .paper-card {
+      background-color: #FFFBF7;
+      background-image:
+        radial-gradient(rgba(231, 84, 128, 0.04) 1px, transparent 0),
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.94), rgba(253, 236, 241, 0.38));
+      background-size: 14px 14px, 100% 100%;
+      border: 1px solid rgba(216, 139, 162, 0.36);
+    }
+
+    /* Stitched inner border accent */
+    .stitched-box {
+      border: 1.5px dashed rgba(216, 139, 162, 0.55);
+    }
+
+    /* Translucent Washi Tape */
+    .washi-tape {
+      position: absolute;
+      height: 26px;
+      width: 96px;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(245, 181, 202, 0.62),
+        rgba(245, 181, 202, 0.62) 8px,
+        rgba(255, 247, 249, 0.72) 8px,
+        rgba(255, 247, 249, 0.72) 16px
+      );
+      border-left: 2px dotted rgba(216, 139, 162, 0.5);
+      border-right: 2px dotted rgba(216, 139, 162, 0.5);
+      box-shadow: 0 2px 6px rgba(74, 28, 50, 0.08);
+      backdrop-filter: blur(2px);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Envelope Flap Opening Animation */
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .envelope-letter {
+      transition: transform 0.5s ease 0.12s;
+    }
+    .envelope-open .envelope-letter {
+      transform: translateY(-16px);
+    }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+    .screen.active {
+      display: flex;
+    }
+    .screen.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Gentle floating doodle animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(4deg); }
+    }
+    .animate-float {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatSlow 6.8s ease-in-out 1.4s infinite;
+    }
+
+    /* Soft drifting ambient blossom petals */
+    @keyframes petalDrift {
+      0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(108vh) translateX(35px) rotate(220deg);
+        opacity: 0;
+      }
+    }
+    .ambient-petal {
+      position: fixed;
+      top: -20px;
+      pointer-events: none;
+      z-index: 1;
+      animation: petalDrift var(--petal-dur, 14s) linear infinite;
+      animation-delay: var(--petal-delay, 0s);
+    }
+
+    /* Playful shake for wrong quiz answer */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.45s ease-in-out;
+    }
+
+    /* Vinyl Record Spin & Tonearm */
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-disc {
+      animation: spinVinyl 7s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-disc.playing {
+      animation-play-state: running;
+    }
+    .tonearm {
+      transform-origin: 82% 16%;
+      transform: rotate(-22deg);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tonearm.playing {
+      transform: rotate(6deg);
+    }
+
+    /* Spotify Equalizer Bars */
+    @keyframes eqBounce {
+      0%, 100% { height: 25%; }
+      50% { height: 100%; }
+    }
+    .eq-bar {
+      animation: eqBounce 0.8s ease-in-out infinite;
+      animation-play-state: paused;
+    }
+    .eq-playing .eq-bar {
+      animation-play-state: running;
+    }
+
+    /* 3D Flip Polaroid Card */
+    .flip-scene {
+      perspective: 1100px;
+    }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+    }
+
+    /* Floating Kiss/Hug Hearts */
+    @keyframes riseHeart {
+      0% {
+        transform: translateY(0) scale(0.7) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(-85vh) scale(1.3) rotate(25deg);
+        opacity: 0;
+      }
+    }
+    .floating-heart {
+      position: fixed;
+      bottom: -30px;
+      pointer-events: none;
+      z-index: 90;
+      animation: riseHeart var(--dur, 3.6s) ease-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FDECF1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5A9BE;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush-200 selection:text-berry-900">
+
+  <!-- Decorative Background Doodles & Ambient Petals (Non-intrusive, fixed) -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <svg class="absolute top-8 left-6 w-9 h-9 text-blush-300/70 animate-float" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z" />
+    </svg>
+    <svg class="absolute top-24 right-10 w-7 h-7 text-roseDust/50 animate-float-delayed" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+    </svg>
+    <svg class="absolute bottom-16 left-10 w-8 h-8 text-blush-300/60 animate-float-delayed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+    </svg>
+    <svg class="absolute bottom-24 right-8 w-10 h-10 text-blush-300/60 animate-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z" />
+    </svg>
+
+    <!-- Soft Drifting Petals -->
+    <span class="ambient-petal text-blush-300 text-sm" style="left: 12%; --petal-dur: 15s; --petal-delay: 0s;">✿</span>
+    <span class="ambient-petal text-roseDust/60 text-xs" style="left: 34%; --petal-dur: 18s; --petal-delay: 4s;">❀</span>
+    <span class="ambient-petal text-blush-300 text-sm" style="left: 68%; --petal-dur: 16s; --petal-delay: 2s;">✿</span>
+    <span class="ambient-petal text-roseDust/60 text-xs" style="left: 86%; --petal-dur: 19s; --petal-delay: 6s;">❀</span>
+  </div>
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <!-- Hidden Background Audio Engine (powers the Spotify UI with real sound) -->
+  <div class="fixed bottom-0 right-0 w-px h-px opacity-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <div id="yt-audio-engine"></div>
+  </div>
+
+  <!-- Floating Mini-Player Pill (Appears on other screens while song is active) -->
+  <div
+    id="floating-mini-player"
+    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-3 px-4 py-2 rounded-full bg-berry-900/95 text-cream shadow-xl border border-blush-300/40 backdrop-blur-md transition-all duration-300"
+  >
+    <div class="w-7 h-7 rounded-full bg-blush-500 flex items-center justify-center text-xs animate-spin" style="animation-duration: 6s;">
+      🎵
+    </div>
+    <button id="mini-player-open-song" class="text-left pr-1 focus:outline-none">
+      <p id="mini-player-title" class="text-xs font-bold leading-tight text-white">Risk It All</p>
+      <p id="mini-player-artist" class="text-[10px] text-blush-200 leading-tight">Bruno Mars • Playing</p>
+    </button>
+    <button
+      id="mini-player-toggle"
+      class="w-7 h-7 rounded-full bg-spotify-green text-black flex items-center justify-center text-xs font-bold hover:scale-105 transition"
+      aria-label="Pause or play music"
+    >
+      ❚❚
+    </button>
+  </div>
+
+  <!-- Main Container -->
+  <main class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+
+    <!-- ============================================================
+         SCREEN 1: LANDING COVER
+         ============================================================ -->
+    <section id="screen-landing" class="screen active visible w-full max-w-lg flex-col items-center justify-center">
+      <div class="relative w-full paper-card rounded-3xl shadow-scrapbook p-8 sm:p-11 text-center">
+        <!-- Washi Tape Accents -->
+        <div class="washi-tape -top-3 left-8 -rotate-6"></div>
+        <div class="washi-tape -bottom-3 right-8 rotate-6"></div>
+
+        <!-- Subtle Tag -->
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blush-100 text-berry-700 text-xs font-semibold tracking-wider uppercase mb-5">
+          <span>♥</span> My Special Work For You
+        </span>
+
+        <!-- Title & Subtitle -->
+        <h1 id="landing-title" class="font-serif text-3xl sm:text-4xl font-bold text-berry-900 leading-tight mb-3">
+          Please open this loveee!
+        </h1>
+        <p id="landing-subtitle" class="font-hand text-2xl sm:text-3xl text-berry-700 mb-8">
+          For your eyes only...
+        </p>
+
+        <!-- Cute Envelope Wax-Seal Button -->
+        <button
+          id="btn-open-surprise"
+          class="group relative inline-flex flex-col items-center justify-center focus:outline-none"
+          aria-label="Open My Surprise"
+        >
+          <div id="landing-envelope" class="relative w-44 h-28 bg-blush-100 border-2 border-blush-300 rounded-2xl shadow-md flex items-center justify-center overflow-hidden transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:shadow-lg">
+            <!-- Peeking Letter Note inside envelope -->
+            <div class="envelope-letter absolute inset-x-4 top-4 h-16 bg-cream rounded-lg border border-blush-200 flex items-start justify-center pt-1.5 shadow-sm">
+              <span class="font-hand text-sm text-blush-500 font-bold">For You ♥</span>
+            </div>
+            <!-- Envelope Flap SVG -->
+            <svg class="envelope-flap absolute top-0 inset-x-0 w-full h-16 text-blush-200/95 z-10" viewBox="0 0 180 70" preserveAspectRatio="none">
+              <polygon points="0,0 180,0 90,62" fill="currentColor" stroke="#E5A9BE" stroke-width="1.5" />
+            </svg>
+            <!-- Wax Heart Seal -->
+            <div class="relative z-20 w-12 h-12 rounded-full bg-blush-500 text-white flex items-center justify-center shadow-md border-2 border-blush-200 transition-transform duration-300 group-hover:scale-110">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+            </div>
+          </div>
+          <span class="mt-4 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-berry-900 text-cream font-medium text-sm shadow-md transition-all duration-300 group-hover:bg-berry-700 group-hover:shadow-lg">
+            Open Scrapbook ✨
+          </span>
+        </button>
+
+        <p id="landing-from" class="mt-7 text-xs text-berry-700/80 font-medium tracking-wide">
+          Made with love
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 2: GAMIFIED VERIFICATION QUIZ GATE
+         ============================================================ -->
+    <section id="screen-quiz" class="screen w-full max-w-xl flex-col items-center justify-center">
+      <div id="quiz-card" class="relative w-full paper-card rounded-3xl shadow-scrapbook p-6 sm:p-9">
+        <div class="washi-tape -top-3 right-10 rotate-3"></div>
+
+        <!-- Header -->
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-blush-100 text-berry-700 text-xs font-semibold tracking-wider uppercase mb-2">
+            Security Check
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-berry-900">
+            Verification Needed!
+          </h2>
+          <p class="text-sm sm:text-base text-berry-700 mt-1">
+            Answer the following to verify it's really my lovey 💕
+          </p>
+        </div>
+
+        <!-- Step Indicator & Dots -->
+        <div class="flex flex-col items-center justify-center gap-2 mb-6">
+          <span id="quiz-step-label" class="text-xs font-bold uppercase tracking-wider text-blush-500">
+            Question 1 of 3
+          </span>
+          <div id="quiz-dots" class="flex items-center justify-center gap-2.5"></div>
+        </div>
+
+        <!-- Quiz Body: Mascot + Options -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+          <!-- Cute Expressive SVG Cat Mascot -->
+          <div class="sm:col-span-5 flex flex-col items-center text-center">
+            <div id="mascot-container" class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center bg-blush-50 rounded-full border-2 border-dashed border-blush-300 p-3 shadow-inner transition-transform duration-300">
+              <!-- SVG injected by JS based on mood (curious / happy / shocked) -->
+            </div>
+            <p id="quiz-question-text" class="mt-3 font-hand text-2xl text-berry-900 font-semibold leading-snug"></p>
+          </div>
+
+          <!-- Multiple Choice Options -->
+          <div id="quiz-options" class="sm:col-span-7 grid grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Verification Completed Card (Shown after passing all questions) -->
+      <div id="quiz-success-card" class="hidden relative w-full paper-card rounded-3xl shadow-scrapbook p-8 sm:p-10 text-center">
+        <div class="washi-tape -top-3 left-1/2 -translate-x-1/2 -rotate-2"></div>
+        <div class="w-20 h-20 mx-auto rounded-full bg-blush-100 border-2 border-blush-300 flex items-center justify-center text-blush-500 mb-4 shadow-sm">
+          <svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </div>
+        <h2 class="font-serif text-3xl font-bold text-berry-900 mb-2">
+          Huwow grabe sha verification completed! 💖
+        </h2>
+        <p id="quiz-success-subtitle" class="font-hand text-2xl text-berry-700 mb-7">
+          You really are my love! Welcome in ♥
+        </p>
+        <button
+          id="btn-enter-hub"
+          class="px-8 py-3 rounded-full bg-berry-900 text-cream font-semibold text-sm shadow-md hover:bg-berry-700 transition-all duration-300 hover:-translate-y-0.5"
+        >
+          Continue to Our Scrapbook →
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 3: MAIN SCRAPBOOK HUB
+         ============================================================ -->
+    <section id="screen-hub" class="screen w-full max-w-4xl flex-col items-center justify-center">
+      <div class="text-center mb-8 sm:mb-10">
+        <p id="hub-greeting" class="font-hand text-2xl sm:text-3xl text-blush-500 font-semibold mb-1">
+          Hi, my luna, patsy, lovey!!
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-berry-900">
+          Our memories embarks here HEHEHEHU
+        </h2>
+        <div class="flex flex-col items-center gap-2 mt-2.5">
+          <span id="hub-anniversary-tag" class="inline-block px-4 py-1 rounded-full bg-blush-100 border border-blush-200 font-hand text-xl sm:text-2xl text-blush-600 font-semibold shadow-sm">
+            Oct 02, 2026 gin timing pa sa bd ko ha HAHAHA 💕
+          </span>
+          <!-- Live Relationship Time Counter -->
+          <div id="relationship-counter-pill" class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-cream/90 stitched-box text-xs font-semibold text-berry-800 shadow-sm">
+            <span class="text-blush-500">⏳</span>
+            <span id="relationship-counter-text">Counting every second with you ♥</span>
+          </div>
+        </div>
+        <p class="text-sm sm:text-base text-berry-700 mt-3">
+          Tap any keepsake below to open it
+        </p>
+      </div>
+
+      <!-- Three Interactive Scrapbook Objects -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 w-full">
+
+        <!-- Object 1: Glossy Vinyl Record in Dusty-Rose Sleeve (Our Song) -->
+        <button
+          data-target="screen-song"
+          class="hub-item group relative paper-card rounded-3xl p-6 pt-8 text-center shadow-scrapbook transition-all duration-300 hover:-translate-y-2 hover:shadow-xl focus:outline-none"
+        >
+          <div class="washi-tape -top-3 left-1/2 -translate-x-1/2 -rotate-3"></div>
+          <div class="relative h-40 flex items-center justify-center mb-4">
+            <!-- Dusty-rose vinyl sleeve -->
+            <div class="relative w-28 h-28 rounded-xl bg-gradient-to-br from-blush-300 to-roseDust shadow-md border border-white/60 flex items-center justify-center z-10 -translate-x-4 transition-transform duration-300 group-hover:-rotate-3">
+              <span class="font-hand text-white text-xl font-bold leading-tight px-2">Our<br/>Song</span>
+            </div>
+            <!-- Peeking glossy black/pink vinyl -->
+            <div class="absolute w-[104px] h-[104px] rounded-full bg-berry-900 border-4 border-berry-800 shadow-lg translate-x-7 transition-transform duration-500 group-hover:translate-x-10 group-hover:rotate-45 flex items-center justify-center">
+              <div class="w-16 h-16 rounded-full border border-white/15 flex items-center justify-center">
+                <div class="w-9 h-9 rounded-full bg-blush-300 border-2 border-cream flex items-center justify-center">
+                  <div class="w-2.5 h-2.5 rounded-full bg-berry-900"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h3 class="font-serif text-xl font-bold text-berry-900">Our Song</h3>
+          <p class="text-xs text-berry-700 mt-1">My devoted song for youu.z</p>
+        </button>
+
+        <!-- Object 2: Pair of Mini Photobooth Strips (Our Moments) -->
+        <button
+          data-target="screen-moments"
+          class="hub-item group relative paper-card rounded-3xl p-6 pt-8 text-center shadow-scrapbook transition-all duration-300 hover:-translate-y-2 hover:shadow-xl focus:outline-none"
+        >
+          <div class="washi-tape -top-3 left-1/2 -translate-x-1/2 rotate-2"></div>
+          <div class="relative h-40 flex items-center justify-center mb-4">
+            <!-- Heart Pin -->
+            <div class="absolute top-1 z-20 w-7 h-7 rounded-full bg-blush-500 text-white flex items-center justify-center shadow-md text-xs">
+              ♥
+            </div>
+            <!-- Left Strip -->
+            <div class="w-14 bg-white p-1.5 rounded-lg shadow-polaroid border border-blush-200 -rotate-12 translate-x-2 transition-transform duration-300 group-hover:-rotate-15 group-hover:-translate-x-1">
+              <div class="h-6 bg-blush-100 rounded-sm mb-1"></div>
+              <div class="h-6 bg-blush-200 rounded-sm mb-1"></div>
+              <div class="h-6 bg-blush-100 rounded-sm mb-1"></div>
+              <div class="h-6 bg-blush-200 rounded-sm"></div>
+            </div>
+            <!-- Right Strip -->
+            <div class="w-14 bg-white p-1.5 rounded-lg shadow-polaroid border border-blush-200 rotate-12 -translate-x-2 transition-transform duration-300 group-hover:rotate-15 group-hover:translate-x-1">
+              <div class="h-6 bg-blush-200 rounded-sm mb-1"></div>
+              <div class="h-6 bg-blush-100 rounded-sm mb-1"></div>
+              <div class="h-6 bg-blush-200 rounded-sm mb-1"></div>
+              <div class="h-6 bg-blush-100 rounded-sm"></div>
+            </div>
+          </div>
+          <h3 class="font-serif text-xl font-bold text-berry-900">Our Moments</h3>
+          <p class="text-xs text-berry-700 mt-1">Photobooth memories together</p>
+        </button>
+
+        <!-- Object 3: Stack of Polaroid Love Cards tied with Ribbon (Love Notes) -->
+        <button
+          data-target="screen-notes"
+          class="hub-item group relative paper-card rounded-3xl p-6 pt-8 text-center shadow-scrapbook transition-all duration-300 hover:-translate-y-2 hover:shadow-xl focus:outline-none"
+        >
+          <div class="washi-tape -top-3 left-1/2 -translate-x-1/2 -rotate-2"></div>
+          <div class="relative h-40 flex items-center justify-center mb-4">
+            <!-- Back Polaroid -->
+            <div class="absolute w-24 h-28 bg-white p-2 pb-6 rounded-lg shadow-md border border-blush-200 -rotate-12 -translate-x-4 transition-transform duration-300 group-hover:-rotate-16">
+              <div class="w-full h-full bg-blush-100 rounded-sm"></div>
+            </div>
+            <!-- Middle Polaroid -->
+            <div class="absolute w-24 h-28 bg-white p-2 pb-6 rounded-lg shadow-md border border-blush-200 rotate-10 translate-x-4 transition-transform duration-300 group-hover:rotate-14">
+              <div class="w-full h-full bg-blush-200/70 rounded-sm"></div>
+            </div>
+            <!-- Front Polaroid -->
+            <div class="relative z-10 w-24 h-28 bg-white p-2 pb-6 rounded-lg shadow-polaroid border border-blush-200 transition-transform duration-300 group-hover:scale-105 flex flex-col items-center justify-center">
+              <div class="w-full h-full bg-gradient-to-br from-blush-100 to-blush-200 rounded-sm flex items-center justify-center text-blush-500 text-2xl">
+                ♥
+              </div>
+              <!-- Ribbon Accent -->
+              <div class="absolute -bottom-1.5 w-10 h-2.5 rounded-full bg-blush-400/90 shadow-sm"></div>
+            </div>
+          </div>
+          <h3 class="font-serif text-xl font-bold text-berry-900">Love Notes</h3>
+          <p class="text-xs text-berry-700 mt-1">Reasons why I love you</p>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 4: OUR SONG (SPOTIFY PLAYER & DEDICATION)
+         ============================================================ -->
+    <section id="screen-song" class="screen w-full max-w-4xl flex-col items-center">
+      <!-- Top Bar -->
+      <div class="w-full flex items-center justify-between mb-6">
+        <button class="btn-back-hub inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream border border-blush-300 text-berry-900 text-sm font-semibold shadow-sm hover:bg-blush-100 transition">
+          ← Back to Hub
+        </button>
+        <span class="font-hand text-2xl text-berry-700">Our Soundtrack ♥</span>
+      </div>
+
+      <div class="relative w-full paper-card rounded-3xl shadow-scrapbook p-6 sm:p-9">
+        <div class="washi-tape -top-3 left-10 -rotate-3"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: Interactive Turntable + Spotify Music Card -->
+          <div class="lg:col-span-6 flex flex-col items-center">
+            <!-- Turntable Graphic -->
+            <div class="relative w-52 h-52 sm:w-56 sm:h-56 bg-blush-100/80 rounded-3xl border-2 border-blush-200 shadow-inner flex items-center justify-center mb-5">
+              <!-- Vinyl Disc -->
+              <div id="vinyl-disc" class="vinyl-disc relative w-40 h-40 rounded-full bg-berry-900 shadow-xl flex items-center justify-center border-4 border-berry-800">
+                <!-- Grooves -->
+                <div class="w-32 h-32 rounded-full border border-white/10 flex items-center justify-center">
+                  <div class="w-24 h-24 rounded-full border border-white/10 flex items-center justify-center">
+                    <div class="w-16 h-16 rounded-full border border-white/10 flex items-center justify-center">
+                      <!-- Pink Center Label -->
+                      <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blush-300 to-blush-500 border-2 border-cream flex flex-col items-center justify-center text-white text-[6.5px] font-bold leading-tight text-center px-1">
+                        <span id="vinyl-label-title">Risk It All</span>
+                        <span id="vinyl-label-artist" class="opacity-90 font-normal">Bruno Mars</span>
+                        <div class="w-2 h-2 rounded-full bg-berry-900 mt-0.5"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tonearm SVG -->
+              <svg id="vinyl-tonearm" class="tonearm absolute top-3 right-3 w-20 h-32 pointer-events-none" viewBox="0 0 80 130" fill="none">
+                <circle cx="64" cy="18" r="10" fill="#D88BA2" stroke="#4A1C32" stroke-width="2" />
+                <path d="M64 18 L52 92 L34 114" stroke="#4A1C32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="26" y="108" width="12" height="16" rx="3" transform="rotate(35 32 116)" fill="#DF5D89" />
+              </svg>
+            </div>
+
+            <!-- Optional Real Audio Element (plays if CONFIG.song.audioUrl is set) -->
+            <audio id="song-audio-element" preload="metadata"></audio>
+
+            <!-- Official Spotify Embed Slot (auto-shown if CONFIG.song.spotifyTrackUrl is pasted) -->
+            <div id="spotify-embed-wrapper" class="hidden w-full mb-4 rounded-2xl overflow-hidden shadow-lg border border-blush-200"></div>
+
+            <!-- Custom Spotify-Style Player Card -->
+            <div id="spotify-player-card" class="w-full rounded-2xl bg-gradient-to-b from-[#2A1520] via-spotify-card to-spotify-dark text-white p-4 sm:p-5 shadow-xl border border-blush-300/30">
+              <!-- Top Spotify Header -->
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <!-- Spotify Icon SVG -->
+                  <svg class="w-5 h-5 text-spotify-green" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                  </svg>
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-white/75">
+                    Spotify • Dedicated Track
+                  </span>
+                </div>
+                <a
+                  id="spotify-external-link"
+                  href="https://open.spotify.com/search/Bruno%20Mars%20Risk%20It%20All"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-[11px] font-semibold text-spotify-green hover:underline"
+                >
+                  Open Spotify ↗
+                </a>
+              </div>
+
+              <!-- Album Art + Song Info + Like Heart -->
+              <div class="flex items-center gap-3.5 mb-4">
+                <div id="spotify-cover-slot" class="relative w-16 h-16 rounded-xl overflow-hidden bg-blush-500/20 border border-white/15 shrink-0 shadow-md flex items-center justify-center">
+                  <!-- Cover image injected via JS -->
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <h3 id="spotify-track-title" class="font-bold text-base sm:text-lg text-white truncate">
+                      Risk It All
+                    </h3>
+                    <!-- Animated Equalizer -->
+                    <div id="spotify-eq" class="flex items-end gap-0.5 h-3.5 pb-0.5 shrink-0" aria-hidden="true">
+                      <span class="eq-bar w-0.5 bg-spotify-green rounded-full" style="animation-delay: 0s;"></span>
+                      <span class="eq-bar w-0.5 bg-spotify-green rounded-full" style="animation-delay: 0.25s;"></span>
+                      <span class="eq-bar w-0.5 bg-spotify-green rounded-full" style="animation-delay: 0.12s;"></span>
+                    </div>
+                  </div>
+                  <p id="spotify-track-artist" class="text-xs sm:text-sm text-white/70 truncate">
+                    Bruno Mars
+                  </p>
+                  <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded bg-white/10 text-blush-200 font-medium">
+                    Our Theme Song ♥
+                  </span>
+                </div>
+                <button
+                  id="btn-spotify-heart"
+                  class="w-9 h-9 rounded-full flex items-center justify-center text-spotify-green hover:bg-white/10 transition active:scale-90 shrink-0"
+                  aria-label="Save to Liked Songs"
+                  title="Liked Song"
+                >
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Progress Bar & Timestamps -->
+              <div class="mb-3">
+                <div
+                  id="spotify-progress-bar"
+                  class="group relative w-full h-1.5 bg-white/20 rounded-full cursor-pointer overflow-hidden"
+                  role="slider"
+                  aria-label="Song progress"
+                >
+                  <div
+                    id="spotify-progress-fill"
+                    class="h-full bg-spotify-green group-hover:bg-blush-400 rounded-full transition-all duration-150"
+                    style="width: 0%;"
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-white/60 font-medium mt-1.5 tabular-nums">
+                  <span id="spotify-time-current">0:00</span>
+                  <span id="spotify-time-total">3:31</span>
+                </div>
+              </div>
+
+              <!-- Spotify Transport Controls -->
+              <div class="flex items-center justify-between px-2 mb-4">
+                <button
+                  id="btn-spotify-shuffle"
+                  class="text-spotify-green hover:text-white transition text-xs font-bold"
+                  title="Shuffle"
+                  aria-label="Shuffle"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="16 3 21 3 21 8"></polyline>
+                    <line x1="4" y1="20" x2="21" y2="3"></line>
+                    <polyline points="21 16 21 21 16 21"></polyline>
+                    <line x1="15" y1="15" x2="21" y2="21"></line>
+                    <line x1="4" y1="4" x2="9" y2="9"></line>
+                  </svg>
+                </button>
+
+                <button
+                  id="btn-spotify-restart"
+                  class="text-white/80 hover:text-white transition p-1.5"
+                  title="Restart Track"
+                  aria-label="Restart Track"
+                >
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                  </svg>
+                </button>
+
+                <button
+                  id="btn-toggle-vinyl"
+                  class="w-12 h-12 rounded-full bg-spotify-green text-black flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition"
+                  aria-label="Play or Pause"
+                >
+                  <span id="vinyl-status-icon" class="text-base font-bold leading-none pl-0.5">▶</span>
+                </button>
+
+                <button
+                  id="btn-spotify-forward"
+                  class="text-white/80 hover:text-white transition p-1.5"
+                  title="Skip +15s"
+                  aria-label="Skip forward 15 seconds"
+                >
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                  </svg>
+                </button>
+
+                <button
+                  id="btn-spotify-repeat"
+                  class="text-spotify-green hover:text-white transition text-xs font-bold"
+                  title="Repeat One"
+                  aria-label="Repeat"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Spotify-Style Synced Lyric Highlight Box -->
+              <div class="rounded-xl bg-gradient-to-r from-blush-600/45 to-berry-800/70 border border-blush-300/20 p-3.5 text-left">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-blush-200">
+                    Lyrics Preview
+                  </span>
+                  <span id="vinyl-status-text" class="text-[10px] font-semibold text-white/75">
+                    Tap play to listen & spin vinyl
+                  </span>
+                </div>
+                <p id="spotify-lyric-line" class="text-sm font-bold text-white leading-snug transition-all duration-300">
+                  "It's crazy, but it's true — there's nothing I won't do, I'd risk it all for you."
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Handwritten Dedication Note Card -->
+          <div class="lg:col-span-6">
+            <div class="relative bg-blush-50 rounded-2xl border border-blush-200 p-6 sm:p-8 shadow-sm">
+              <div class="washi-tape -top-3 right-6 rotate-3"></div>
+              <span class="inline-block text-xs font-semibold uppercase tracking-widest text-blush-500 mb-2">
+                Our Song Dedication
+              </span>
+              <h2 id="song-title" class="font-serif text-2xl sm:text-3xl font-bold text-berry-900"></h2>
+              <p id="song-artist" class="text-sm font-medium text-berry-700 mb-5"></p>
+              <div class="w-12 h-0.5 bg-blush-300 rounded-full mb-5"></div>
+              <p id="song-dedication" class="font-hand text-2xl sm:text-[26px] text-berry-900 leading-relaxed whitespace-pre-line"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 5: OUR MOMENTS TOGETHER (PHOTOBOOTH GALLERY)
+         ============================================================ -->
+    <section id="screen-moments" class="screen w-full max-w-4xl flex-col items-center">
+      <!-- Top Bar -->
+      <div class="w-full flex items-center justify-between mb-6">
+        <button class="btn-back-hub inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream border border-blush-300 text-berry-900 text-sm font-semibold shadow-sm hover:bg-blush-100 transition">
+          ← Back to Hub
+        </button>
+        <span class="font-hand text-2xl text-berry-700">Tap any photo ♥</span>
+      </div>
+
+      <div class="text-center mb-8">
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-berry-900">
+          Our Moments Together
+        </h2>
+        <p class="text-sm text-berry-700 mt-1">
+          Little snapshots I never want to forget
+        </p>
+      </div>
+
+      <!-- Two 4-Frame Photobooth Strips -->
+      <div id="photobooth-container" class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 w-full max-w-2xl"></div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 6: REASONS WHY I LOVE YOU (POLAROID DECK)
+         ============================================================ -->
+    <section id="screen-notes" class="screen w-full max-w-2xl flex-col items-center">
+      <!-- Top Bar -->
+      <div class="w-full flex items-center justify-between mb-5">
+        <button class="btn-back-hub inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream border border-blush-300 text-berry-900 text-sm font-semibold shadow-sm hover:bg-blush-100 transition">
+          ← Back to Hub
+        </button>
+        <span id="note-counter" class="text-xs font-semibold uppercase tracking-wider text-berry-700 bg-blush-100 px-3 py-1 rounded-full">
+          1 / 4
+        </span>
+      </div>
+
+      <div class="text-center mb-5">
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-berry-900">
+          Reasons Why I Love You
+        </h2>
+        <p class="text-xs sm:text-sm text-berry-700 mt-1">
+          Tap the Polaroid to flip it for a secret P.S. note
+        </p>
+      </div>
+
+      <!-- Progress Dots -->
+      <div id="notes-dots" class="flex items-center justify-center gap-2 mb-6"></div>
+
+      <!-- 3D Flip Polaroid Card with Stacked Paper Backing -->
+      <div class="relative w-full max-w-md mb-6">
+        <!-- Layered Background Cards to simulate a physical stack -->
+        <div class="pointer-events-none absolute inset-0 bg-white/80 rounded-2xl border border-blush-200 shadow-sm -rotate-2 translate-y-1"></div>
+        <div class="pointer-events-none absolute inset-0 bg-blush-50/90 rounded-2xl border border-blush-200 shadow-sm rotate-2 translate-y-0.5"></div>
+
+        <div class="flip-scene relative z-10 w-full">
+          <div id="polaroid-flip-card" class="flip-card">
+            <!-- Front Face -->
+            <div class="flip-face relative bg-white rounded-2xl p-4 sm:p-5 pb-7 shadow-polaroid border border-blush-200">
+              <div class="washi-tape -top-3 left-1/2 -translate-x-1/2 -rotate-2"></div>
+              <!-- Photo Slot -->
+              <div id="note-photo-slot" class="w-full aspect-[4/3] rounded-xl overflow-hidden bg-blush-50 border border-blush-100 mb-4 flex items-center justify-center"></div>
+              <!-- Heading & Message -->
+              <h3 id="note-title" class="font-serif text-xl sm:text-2xl font-bold text-berry-900 mb-2"></h3>
+              <p id="note-message" class="text-sm sm:text-base text-berry-800 leading-relaxed"></p>
+              <div class="mt-4 flex items-center justify-between text-xs text-blush-500 font-semibold">
+                <span>↻ Tap card to flip</span>
+                <span id="note-tag" class="font-hand text-lg text-berry-700"></span>
+              </div>
+            </div>
+
+            <!-- Back Face (Secret P.S. Note with Postmark Stamp) -->
+            <div class="flip-face flip-back bg-blush-50 rounded-2xl p-6 sm:p-8 shadow-polaroid border-2 border-dashed border-blush-300 flex flex-col items-center justify-center text-center">
+              <!-- Decorative Postmark Stamp -->
+              <div class="mb-4 px-3.5 py-1 rounded-lg border-2 border-roseDust/70 text-roseDust text-[10px] font-bold tracking-widest uppercase -rotate-3">
+                POSTMARK • OCT 02, 2026 ♥
+              </div>
+              <span class="px-3 py-1 rounded-full bg-blush-200/70 text-berry-900 text-xs font-semibold uppercase tracking-wider mb-4">
+                Secret P.S. Note ♥
+              </span>
+              <p id="note-secret" class="font-hand text-2xl sm:text-3xl text-berry-900 leading-relaxed mb-6"></p>
+              <span class="text-xs text-berry-700 font-medium">↻ Tap again to flip back</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="flex items-center justify-center gap-3 w-full max-w-md">
+        <button
+          id="btn-note-prev"
+          class="flex-1 py-3 px-4 rounded-full bg-cream border border-blush-300 text-berry-900 text-sm font-semibold shadow-sm hover:bg-blush-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          ← Previous
+        </button>
+        <button
+          id="btn-note-like"
+          class="py-3 px-4 rounded-full bg-blush-100 border border-blush-300 text-blush-600 text-sm font-bold shadow-sm hover:bg-blush-200 transition active:scale-95 flex items-center gap-1.5"
+          aria-label="Send heart reaction"
+        >
+          <span>💖</span>
+          <span id="note-like-count">1</span>
+        </button>
+        <button
+          id="btn-note-next"
+          class="flex-1 py-3 px-4 rounded-full bg-berry-900 text-cream text-sm font-semibold shadow-md hover:bg-berry-700 transition"
+        >
+          Continue →
+        </button>
+      </div>
+
+      <!-- Final Closing Kiss/Hug Action (Shown on the last card) -->
+      <div id="final-hug-box" class="hidden mt-6 w-full max-w-md paper-card rounded-2xl p-5 text-center shadow-sm">
+        <p id="closing-line" class="font-hand text-2xl text-berry-900 mb-3"></p>
+        <button
+          id="btn-send-love"
+          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-blush-500 text-white text-sm font-semibold shadow-md hover:bg-berry-700 transition active:scale-95"
+        >
+          <span>♥</span> Send a Kiss / Hug
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       MODAL: QUIZ VERIFICATION FAILED
+       ============================================================ -->
+  <div id="modal-quiz-fail" class="fixed inset-0 z-50 hidden items-center justify-center bg-berry-900/45 backdrop-blur-sm p-4">
+    <div class="paper-card rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl border-2 border-blush-300">
+      <div class="w-16 h-16 mx-auto rounded-full bg-blush-100 text-blush-500 flex items-center justify-center text-3xl mb-3">
+        🥺
+      </div>
+      <h3 class="font-serif text-2xl font-bold text-berry-900 mb-1">
+        Verification Failed
+      </h3>
+      <p class="text-sm text-berry-700 mb-6">
+        Are you sure you're my lovey? 🥺 Try again!
+      </p>
+      <button
+        id="btn-retry-quiz"
+        class="w-full py-2.5 rounded-full bg-blush-500 text-white font-semibold text-sm shadow-md hover:bg-berry-700 transition"
+      >
+        Sure ih, eme lang tuya
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: PHOTOBOOTH LIGHTBOX
+       ============================================================ -->
+  <div id="modal-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-berry-900/65 backdrop-blur-sm p-4">
+    <div class="relative bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-blush-200">
+      <button
+        id="btn-close-lightbox"
+        class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-berry-900 text-cream flex items-center justify-center shadow-md hover:bg-blush-500 transition text-sm font-bold"
+        aria-label="Close photo"
+      >
+        ✕
+      </button>
+
+      <div id="lightbox-image-slot" class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-blush-50 border border-blush-100 mb-4 flex items-center justify-center"></div>
+
+      <div class="flex items-center justify-between text-xs text-blush-500 font-semibold mb-1">
+        <span id="lightbox-date"></span>
+        <span id="lightbox-index"></span>
+      </div>
+      <h3 id="lightbox-title" class="font-serif text-xl font-bold text-berry-900 mb-1"></h3>
+      <p id="lightbox-caption" class="text-sm text-berry-700 leading-relaxed mb-5"></p>
+
+      <div class="flex items-center justify-between gap-3">
+        <button id="btn-lb-prev" class="px-4 py-2 rounded-full bg-blush-100 text-berry-900 text-xs font-semibold hover:bg-blush-200 transition">
+          ← Previous
+        </button>
+        <button id="btn-lb-next" class="px-4 py-2 rounded-full bg-berry-900 text-cream text-xs font-semibold hover:bg-blush-700 transition">
+          Next →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CUSTOMIZABLE CONFIG & INTERACTIVE APPLICATION LOGIC
+       ============================================================ -->
+  <script>
+    /**
+     * ============================================================
+     * EASY TEMPLATE CUSTOMIZATION (EDIT EVERYTHING HERE!)
+     * Swap names, quiz answers, Spotify track link/MP3, photo URLs, and notes.
+     * ============================================================
+     */
+    const CONFIG = {
+      recipientName: "my luna, patsy, lovey!!",
+      senderName: "Yours Forever",
+      anniversaryDate: "Oct 02, 2026",
+      anniversaryTag: "Oct 02, 2026 gin timing pa sa bd ko ha HAHAHA 💕",
+
+      landing: {
+        title: "Please open this loveee!",
+        subtitle: "For your eyes only...",
+      },
+
+      // Quiz Gate: Set `correctIndex` (0, 1, 2, or 3) for each question
+      quiz: [
+        {
+          question: "When did you answer me 'Yes'?",
+          options: [
+            { label: "September 18, 2026", icon: "🗓️" },
+            { label: "October 02, 2026", icon: "💖" },
+            { label: "October 15, 2026", icon: "🌸" },
+            { label: "November 02, 2026", icon: "✨" },
+          ],
+          correctIndex: 1,
+        },
+        {
+          question: "What's our favorite love language the most?",
+          options: [
+            { label: "Words of Affirmation", icon: "💌" },
+            { label: "Quality Time", icon: "🕰️" },
+            { label: "Physical Touch", icon: "🫂" },
+            { label: "Acts of Service", icon: "🌷" },
+          ],
+          correctIndex: 2,
+        },
+        {
+          question: "What is your favorite color?",
+          options: [
+            { label: "Lavender", icon: "💜" },
+            { label: "Pink", icon: "🩷" },
+            { label: "Baby Blue", icon: "🩵" },
+            { label: "Peach", icon: "🍑" },
+          ],
+          correctIndex: 1,
+        },
+      ],
+
+      // Our Song (Spotify Style with Built-In Audio):
+      song: {
+        title: "Risk It All",
+        artist: "Bruno Mars",
+        coverImage: "1&only.jpg",
+        durationSeconds: 211, // 3:31
+        youtubeAudioId: "lY5V4hSLWY8",
+        spotifyTrackUrl: "",
+        spotifySearchUrl: "https://open.spotify.com/search/Bruno%20Mars%20Risk%20It%20All",
+        audioUrl: "risk.mp3", // Plays your local risk.mp3 file
+        lyrics: [
+          "\"For just a chance to win your heart, you could set the bar beyond the stars...\"",
+          "\"Say you want the moon, watch me learn to fly — ain't a mountain you could point to I wouldn't climb.\"",
+          "\"It's crazy, but it's true — there's nothing I won't do, I'd risk it all for you.\"",
+          "\"To hold your hand and call you mine, I'm tryna be your man 'til the end of time.\"",
+          "\"I would swim across the sea just to show you, sacrifice my life just to hold you.\"",
+        ],
+        dedication:
+          "This song reminds me of how much I'd gladly do just to keep that smile on your face. Even if the world asks for the impossible, choosing you is the easiest promise I'll ever make.\n\nNo matter what comes our way, I'd risk it all to hold your hand and build a lifetime with you.",
+      },
+
+      // Our Moments Together: 2 Photobooth Strips (4 photos each = 8 photos total)
+      moments: [
+        {
+          stripTitle: "Sweetest Days ♥",
+          stripDate: "Vol. 01",
+          photos: [
+            {
+              imageUrl: "1.jpg",
+              date: "First Date",
+              title: "Where It All Started",
+              caption: "Consider natu nga date that time maski closure lang kuno abi ulit",
+            },
+            {
+              imageUrl: "valentinesday.jpg",
+              date: "First Valentines Day",
+              title: "The time where nahalata mo nga may something special",
+              caption: "AHAHAHAH the time wher gin pakigbato ko pagkatorpe kooo(gid sang digital copy pero ok nana sa",
+            },
+            {
+              imageUrl: "courtingstage.jpg",
+              date: "Courting Stage naaa",
+              title: "cringy moments ko",
+              caption: "ara balang maski kamot nalang kapyuton nd pa mahimo pero atleast worth it",
+            },
+            {
+              imageUrl: "withbff.jpg",
+              date: "First Meet with your Bestfriend",
+              title: "The time where i felt more closer to you",
+              caption: "that feeling na you recognized me as your suitor to the point na you let me go with you bff was a so much for me",
+            },
+          ],
+        },
+        {
+          stripTitle: "Always & Forever ♥",
+          stripDate: "Vol. 02",
+          photos: [
+            {
+              imageUrl: "picnic.jpg",
+              date: "The Picnic",
+              title: "One of My Favorite Days",
+              caption: "Our First Official Portrait Photo puuuu HAHAHAH",
+            },
+            {
+              imageUrl: "withfam.jpg",
+              date: "The Dream Come true",
+              title: "The Day when you met my family",
+              caption: "Nameet mo na real mom ko in personal was the best feeling for me and i was so happy nga you were comfortable with them",
+            },
+            {
+              imageUrl: "sipalay.jpg",
+              date: "The First Milestone",
+              title: "When we gone through vacation together",
+              caption: "I've never imagined nga makaupod ko sa overnight nyu with your friends like i was super happy gidd",
+            },
+            {
+              imageUrl: "motmot1.jpg",
+              date: "Us, Just Us",
+              title: "Just Us",
+              caption: "like everything was just us and i was so happy that you came through my life, i love you lovee.",
+            },
+          ],
+        },
+      ],
+
+      // Reasons Why I Love You: Sequential Polaroid Deck (Tap card to flip for `secretPS`)
+      loveNotes: [
+        {
+          title: "I love your eyes because...",
+          message:
+            "They have this magical ability to instantly quiet down all the noise in my head. No matter how tiring my day is, the second I look at you, everything slows down.",
+          secretPS: "P.S. I swear I could get lost looking at you for hours and never get bored.",
+          tag: "Reason #1",
+          imageUrl: "eyes.jpg",
+        },
+        {
+          title: "I love your smile because...",
+          message:
+            "It is genuinely contagious and completely changes the energy of the room. Seeing you happy is instantly the best part of my day.",
+          secretPS: "P.S. If I can be the reason behind that smile, I feel like I'm winning at life.",
+          tag: "Reason #2",
+          imageUrl: "smile.jpg",
+        },
+        {
+          title: "I love every day since Oct 02, 2026...",
+          message:
+            "From the moment you said 'Yes', every ordinary day turned into my favorite memory. Your warmth, your hugs, and your love make everything feel effortless.",
+          secretPS: "P.S. Holding your hand is still my favorite place to be.",
+          tag: "Since Oct 02, 2026",
+          imageUrl: "firstyes.jpg",
+        },
+        {
+          title: "I love YOU because...",
+          message:
+            "You are my safe space, my favorite person, and my home all wrapped into one. Simply put, my life is just a whole lot brighter and better with you in it.",
+          secretPS: "P.S. I'd choose you in this lifetime, and in every lifetime after.",
+          tag: "Always ♥",
+          imageUrl: "1&only.jpg",
+        },
+      ],
+
+      closingLine: "Forever grateful for you since Oct 02, 2026 ♥",
+    };
+
+    /* ============================================================
+       STATE & UTILITIES
+       ============================================================ */
+    let currentScreenId = "screen-landing";
+    let quizIndex = 0;
+    let noteIndex = 0;
+    let noteLikes = [1, 1, 1, 1];
+    let isVinylPlaying = false;
+    let songElapsedSeconds = 0;
+    let songTimerInterval = null;
+    let isSpotifyLiked = true;
+    let flatPhotos = [];
+    let currentLightboxIndex = 0;
+
+    // Hidden YouTube Audio Player state
+    let ytPlayer = null;
+    let ytReady = false;
+    let ytPendingPlay = false;
+
+    // Update Floating Mini-Player visibility
+    function updateMiniPlayer() {
+      const mini = document.getElementById("floating-mini-player");
+      const toggleBtn = document.getElementById("mini-player-toggle");
+      const artistSub = document.getElementById("mini-player-artist");
+      if (!mini) return;
+
+      document.getElementById("mini-player-title").textContent = CONFIG.song.title;
+      toggleBtn.textContent = isVinylPlaying ? "❚❚" : "▶";
+      artistSub.textContent = `${CONFIG.song.artist} • ${isVinylPlaying ? "Playing" : "Paused"}`;
+
+      if (isVinylPlaying && currentScreenId !== "screen-song") {
+        mini.classList.remove("hidden");
+        mini.classList.add("flex");
+      } else {
+        mini.classList.add("hidden");
+        mini.classList.remove("flex");
+      }
+    }
+
+    // Smoothly switch between SPA screens
+    function showScreen(targetId) {
+      if (currentScreenId === targetId) return;
+      const currentEl = document.getElementById(currentScreenId);
+      const nextEl = document.getElementById(targetId);
+
+      if (currentEl) {
+        currentEl.classList.remove("visible");
+        setTimeout(() => {
+          currentEl.classList.remove("active");
+          activateNext();
+        }, 280);
+      } else {
+        activateNext();
+      }
+
+      function activateNext() {
+        nextEl.classList.add("active");
+        void nextEl.offsetWidth;
+        nextEl.classList.add("visible");
+        currentScreenId = targetId;
+        updateMiniPlayer();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    // Live Relationship Counter since Oct 02, 2026
+    function startRelationshipCounter() {
+      const startDate = new Date("2026-10-02T00:00:00");
+      const labelEl = document.getElementById("relationship-counter-text");
+      if (!labelEl || isNaN(startDate.getTime())) return;
+
+      function tick() {
+        const now = new Date();
+        const diffMs = Math.abs(now - startDate);
+        const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+        labelEl.textContent = `${days} Days • ${hours} Hrs • ${mins} Mins Together ♥`;
+      }
+      tick();
+      setInterval(tick, 30000);
+    }
+
+    // Generate pretty pink SVG placeholder artwork when no imageUrl is set
+    function createPhotoContent(imageUrl, labelText = "Add Your Photo Here") {
+      const safeLabel = String(labelText).replace(/'/g, "\\'");
+      if (imageUrl && imageUrl.trim() !== "") {
+        return `<img src="${imageUrl}" alt="${labelText}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML = createPlaceholderSVG('${safeLabel}')" />`;
+      }
+      return createPlaceholderSVG(labelText);
+    }
+
+    function createPlaceholderSVG(labelText) {
+      return `
+        <div class="w-full h-full bg-gradient-to-br from-blush-50 via-blush-100 to-blush-200/70 flex flex-col items-center justify-center p-3 text-center select-none">
+          <svg class="w-10 h-10 text-roseDust/80 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" />
+            <path d="M21 15l-4.5-4.5a1.5 1.5 0 00-2.1 0L6 19" stroke-linecap="round" />
+          </svg>
+          <span class="font-hand text-base text-berry-700 leading-tight">${labelText}</span>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       SPOTIFY PLAYER & REAL AUDIO ENGINE SYNC
+       ============================================================ */
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
+    }
+
+    function extractSpotifyTrackId(url) {
+      if (!url) return "";
+      const match = url.match(/track\/([a-zA-Z0-9]+)/);
+      return match ? match[1] : "";
+    }
+
+    // Global callback invoked by YouTube IFrame API
+    window.onYouTubeIframeAPIReady = function () {
+      if (CONFIG.song.audioUrl || !CONFIG.song.youtubeAudioId) return;
+      ytPlayer = new YT.Player("yt-audio-engine", {
+        height: "1",
+        width: "1",
+        videoId: CONFIG.song.youtubeAudioId,
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          playsinline: 1,
+          rel: 0,
+          loop: 1,
+          playlist: CONFIG.song.youtubeAudioId,
+        },
+        events: {
+          onReady: function () {
+            ytReady = true;
+            ytPlayer.setVolume(100);
+            const dur = ytPlayer.getDuration();
+            if (dur && dur > 0) {
+              CONFIG.song.durationSeconds = Math.floor(dur);
+              updateSpotifyUI();
+            }
+            if (ytPendingPlay) {
+              ytPendingPlay = false;
+              ytPlayer.playVideo();
+            }
+          },
+          onStateChange: function (event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+              setPlaybackVisuals(true);
+              startProgressSync();
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              setPlaybackVisuals(false);
+              clearInterval(songTimerInterval);
+            } else if (event.data === YT.PlayerState.ENDED) {
+              ytPlayer.seekTo(0, true);
+              ytPlayer.playVideo();
+            }
+          },
+        },
+      });
+    };
+
+    function loadYouTubeAudioEngine() {
+      if (CONFIG.song.audioUrl || !CONFIG.song.youtubeAudioId) return;
+      if (window.YT && window.YT.Player) {
+        window.onYouTubeIframeAPIReady();
+        return;
+      }
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+
+    function getTrackTimes() {
+      const audioEl = document.getElementById("song-audio-element");
+      if (CONFIG.song.audioUrl && audioEl) {
+        const total =
+          audioEl.duration && !isNaN(audioEl.duration)
+            ? audioEl.duration
+            : CONFIG.song.durationSeconds || 211;
+        return { current: audioEl.currentTime || 0, total };
+      }
+      if (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+        const dur = ytPlayer.getDuration();
+        const total = dur && dur > 0 ? dur : CONFIG.song.durationSeconds || 211;
+        return { current: ytPlayer.getCurrentTime() || 0, total };
+      }
+      return { current: songElapsedSeconds, total: CONFIG.song.durationSeconds || 211 };
+    }
+
+    function updateSpotifyUI() {
+      const { current, total } = getTrackTimes();
+      const pct = Math.min(100, Math.max(0, (current / total) * 100));
+
+      document.getElementById("spotify-progress-fill").style.width = `${pct}%`;
+      document.getElementById("spotify-time-current").textContent = formatSeconds(current);
+      document.getElementById("spotify-time-total").textContent = formatSeconds(total);
+
+      const lyrics = CONFIG.song.lyrics || [];
+      if (lyrics.length > 0) {
+        const idx = Math.min(lyrics.length - 1, Math.floor((pct / 100) * lyrics.length));
+        document.getElementById("spotify-lyric-line").textContent = lyrics[idx];
+      }
+    }
+
+    function setPlaybackVisuals(playing) {
+      isVinylPlaying = playing;
+      document.getElementById("vinyl-disc").classList.toggle("playing", isVinylPlaying);
+      document.getElementById("vinyl-tonearm").classList.toggle("playing", isVinylPlaying);
+      document.getElementById("spotify-eq").classList.toggle("eq-playing", isVinylPlaying);
+
+      const iconEl = document.getElementById("vinyl-status-icon");
+      iconEl.textContent = isVinylPlaying ? "❚❚" : "▶";
+      iconEl.classList.toggle("pl-0.5", !isVinylPlaying);
+
+      document.getElementById("vinyl-status-text").textContent = isVinylPlaying
+        ? "Now Playing • Sound On 🔊"
+        : "Paused • Tap play to listen";
+
+      updateMiniPlayer();
+    }
+
+    function startProgressSync() {
+      clearInterval(songTimerInterval);
+      songTimerInterval = setInterval(() => {
+        if (!CONFIG.song.audioUrl && !ytReady) {
+          songElapsedSeconds += 0.5;
+          if (songElapsedSeconds >= (CONFIG.song.durationSeconds || 211)) {
+            songElapsedSeconds = 0;
+          }
+        }
+        updateSpotifyUI();
+      }, 500);
+    }
+
+    function setPlaybackState(playing) {
+      const audioEl = document.getElementById("song-audio-element");
+
+      if (CONFIG.song.audioUrl && audioEl) {
+        setPlaybackVisuals(playing);
+        if (playing) {
+          audioEl.play().catch(() => {});
+        } else {
+          audioEl.pause();
+        }
+        return;
+      }
+
+      if (CONFIG.song.youtubeAudioId) {
+        setPlaybackVisuals(playing);
+        if (playing) {
+          if (ytReady && ytPlayer) {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(100);
+            ytPlayer.playVideo();
+            startProgressSync();
+          } else {
+            ytPendingPlay = true;
+            startProgressSync();
+          }
+        } else {
+          ytPendingPlay = false;
+          if (ytReady && ytPlayer) {
+            ytPlayer.pauseVideo();
+          }
+          clearInterval(songTimerInterval);
+        }
+        return;
+      }
+
+      setPlaybackVisuals(playing);
+      if (playing) {
+        startProgressSync();
+      } else {
+        clearInterval(songTimerInterval);
+      }
+    }
+
+    function initSpotifyPlayer() {
+      document.getElementById("vinyl-label-title").textContent = CONFIG.song.title;
+      document.getElementById("vinyl-label-artist").textContent = CONFIG.song.artist;
+      document.getElementById("spotify-track-title").textContent = CONFIG.song.title;
+      document.getElementById("spotify-track-artist").textContent = CONFIG.song.artist;
+
+      // Cover art
+      const coverSlot = document.getElementById("spotify-cover-slot");
+      if (CONFIG.song.coverImage) {
+        coverSlot.innerHTML = `<img src="${CONFIG.song.coverImage}" alt="${CONFIG.song.title}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-2xl text-blush-300\\'>🎵</span>'" />`;
+      } else {
+        coverSlot.innerHTML = `<span class="text-2xl text-blush-300">🎵</span>`;
+      }
+
+      // External Spotify URL
+      const extLink = document.getElementById("spotify-external-link");
+      extLink.href = CONFIG.song.spotifyTrackUrl || CONFIG.song.spotifySearchUrl;
+
+      // Official Spotify Embed if a track URL is provided
+      const trackId = extractSpotifyTrackId(CONFIG.song.spotifyTrackUrl);
+      if (trackId) {
+        const embedWrap = document.getElementById("spotify-embed-wrapper");
+        embedWrap.classList.remove("hidden");
+        embedWrap.innerHTML = `
+          <iframe
+            style="border-radius:16px"
+            src="https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0"
+            width="100%"
+            height="152"
+            frameborder="0"
+            allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          ></iframe>
+        `;
+      }
+
+      // Local MP3 setup OR YouTube background audio setup
+      const audioEl = document.getElementById("song-audio-element");
+      if (CONFIG.song.audioUrl) {
+        audioEl.src = CONFIG.song.audioUrl;
+        audioEl.addEventListener("timeupdate", updateSpotifyUI);
+        audioEl.addEventListener("loadedmetadata", updateSpotifyUI);
+        audioEl.addEventListener("ended", () => setPlaybackState(false));
+      } else {
+        loadYouTubeAudioEngine();
+      }
+
+      updateSpotifyUI();
+
+      // Play/Pause button
+      document.getElementById("btn-toggle-vinyl").addEventListener("click", () => {
+        setPlaybackState(!isVinylPlaying);
+      });
+
+      // Mini-player controls
+      document.getElementById("mini-player-toggle").addEventListener("click", () => {
+        setPlaybackState(!isVinylPlaying);
+      });
+      document.getElementById("mini-player-open-song").addEventListener("click", () => {
+        showScreen("screen-song");
+      });
+
+      // Restart button
+      document.getElementById("btn-spotify-restart").addEventListener("click", () => {
+        if (CONFIG.song.audioUrl && audioEl) {
+          audioEl.currentTime = 0;
+        } else if (ytReady && ytPlayer) {
+          ytPlayer.seekTo(0, true);
+        } else {
+          songElapsedSeconds = 0;
+        }
+        updateSpotifyUI();
+      });
+
+      // Skip +15s button
+      document.getElementById("btn-spotify-forward").addEventListener("click", () => {
+        const { current, total } = getTrackTimes();
+        const target = Math.min(total - 1, current + 15);
+        if (CONFIG.song.audioUrl && audioEl) {
+          audioEl.currentTime = target;
+        } else if (ytReady && ytPlayer) {
+          ytPlayer.seekTo(target, true);
+        } else {
+          songElapsedSeconds = target;
+        }
+        updateSpotifyUI();
+      });
+
+      // Clickable progress bar scrubbing
+      document.getElementById("spotify-progress-bar").addEventListener("click", (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const { total } = getTrackTimes();
+        const target = ratio * total;
+
+        if (CONFIG.song.audioUrl && audioEl) {
+          audioEl.currentTime = target;
+        } else if (ytReady && ytPlayer) {
+          ytPlayer.seekTo(target, true);
+        } else {
+          songElapsedSeconds = Math.floor(target);
+        }
+        updateSpotifyUI();
+      });
+
+      // Like Heart toggle
+      document.getElementById("btn-spotify-heart").addEventListener("click", function () {
+        isSpotifyLiked = !isSpotifyLiked;
+        this.classList.toggle("text-spotify-green", isSpotifyLiked);
+        this.classList.toggle("text-white/40", !isSpotifyLiked);
+        if (isSpotifyLiked) spawnFloatingHearts();
+      });
+    }
+
+    /* ============================================================
+       MASCOT SVG EXPRESSIONS (CURIOUS / HAPPY / SHOCKED)
+       ============================================================ */
+    function renderMascot(mood = "curious") {
+      const container = document.getElementById("mascot-container");
+      let eyes = `
+        <circle cx="42" cy="54" r="4" fill="#4A1C32" />
+        <circle cx="78" cy="54" r="4" fill="#4A1C32" />
+        <circle cx="43.5" cy="52.5" r="1.3" fill="#FFF" />
+        <circle cx="79.5" cy="52.5" r="1.3" fill="#FFF" />
+      `;
+      let mouth = `<path d="M55 62 Q60 66 65 62" stroke="#4A1C32" stroke-width="2.5" fill="none" stroke-linecap="round" />`;
+      let extra = ``;
+
+      if (mood === "happy") {
+        eyes = `
+          <path d="M36 55 Q42 48 48 55" stroke="#4A1C32" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path d="M72 55 Q78 48 84 55" stroke="#4A1C32" stroke-width="3" fill="none" stroke-linecap="round" />
+        `;
+        mouth = `<path d="M53 61 Q60 69 67 61" stroke="#4A1C32" stroke-width="2.5" fill="none" stroke-linecap="round" />`;
+        extra = `<text x="88" y="30" font-size="16" fill="#DF5D89">♥</text>`;
+      } else if (mood === "shocked") {
+        eyes = `
+          <path d="M38 50 L46 58 M46 50 L38 58" stroke="#4A1C32" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M74 50 L82 58 M82 50 L74 58" stroke="#4A1C32" stroke-width="2.8" stroke-linecap="round" />
+        `;
+        mouth = `<ellipse cx="60" cy="64" rx="4" ry="5" fill="#DF5D89" />`;
+        extra = `<text x="86" y="30" font-size="15" fill="#4A1C32">!?</text>`;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 120 110" class="w-full h-full">
+          <!-- Cat Ears -->
+          <path d="M26 42 L34 18 L52 34 Z" fill="#FFFBF7" stroke="#D88BA2" stroke-width="3" stroke-linejoin="round" />
+          <path d="M94 42 L86 18 L68 34 Z" fill="#FFFBF7" stroke="#D88BA2" stroke-width="3" stroke-linejoin="round" />
+          <path d="M32 37 L36 24 L45 33 Z" fill="#FAD7E2" />
+          <path d="M88 37 L84 24 L75 33 Z" fill="#FAD7E2" />
+          <!-- Cat Head -->
+          <ellipse cx="60" cy="60" rx="38" ry="32" fill="#FFFBF7" stroke="#D88BA2" stroke-width="3" />
+          <!-- Rosy Cheeks -->
+          <ellipse cx="34" cy="62" rx="6" ry="3.5" fill="#F5B5CA" opacity="0.75" />
+          <ellipse cx="86" cy="62" rx="6" ry="3.5" fill="#F5B5CA" opacity="0.75" />
+          ${eyes}
+          ${mouth}
+          ${extra}
+        </svg>
+      `;
+    }
+
+    /* ============================================================
+       CONFETTI BURST (PASTEL PINK & GOLD)
+       ============================================================ */
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.classList.remove("hidden");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#F5B5CA", "#DF5D89", "#FAD7E2", "#F4D06F", "#FFFBF7", "#D88BA2"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: 2.5 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.16,
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 170) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add("hidden");
+        }
+      }
+      animate();
+    }
+
+    /* ============================================================
+       QUIZ LOGIC
+       ============================================================ */
+    function renderQuizQuestion() {
+      const q = CONFIG.quiz[quizIndex];
+      renderMascot("curious");
+      document.getElementById("quiz-question-text").textContent = q.question;
+      document.getElementById("quiz-step-label").textContent =
+        `Question ${quizIndex + 1} of ${CONFIG.quiz.length}`;
+
+      const dotsEl = document.getElementById("quiz-dots");
+      dotsEl.innerHTML = CONFIG.quiz
+        .map((_, idx) => {
+          const activeClass =
+            idx === quizIndex
+              ? "w-7 bg-blush-500"
+              : idx < quizIndex
+              ? "w-2.5 bg-berry-900"
+              : "w-2.5 bg-blush-200";
+          return `<span class="h-2.5 rounded-full transition-all duration-300 ${activeClass}"></span>`;
+        })
+        .join("");
+
+      const optionsEl = document.getElementById("quiz-options");
+      optionsEl.innerHTML = q.options
+        .map(
+          (opt, idx) => `
+          <button
+            data-idx="${idx}"
+            class="quiz-opt-btn flex flex-col items-center justify-center p-4 rounded-2xl bg-blush-50 border-2 border-blush-200 text-berry-900 font-semibold text-sm shadow-sm hover:border-blush-400 hover:bg-blush-100 hover:-translate-y-0.5 transition-all duration-200"
+          >
+            <span class="text-2xl mb-1.5">${opt.icon}</span>
+            <span>${opt.label}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      optionsEl.querySelectorAll(".quiz-opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleQuizAnswer(Number(btn.dataset.idx)));
+      });
+    }
+
+    function handleQuizAnswer(selectedIdx) {
+      const q = CONFIG.quiz[quizIndex];
+      const quizCard = document.getElementById("quiz-card");
+
+      if (selectedIdx === q.correctIndex) {
+        renderMascot("happy");
+        setTimeout(() => {
+          quizIndex++;
+          if (quizIndex < CONFIG.quiz.length) {
+            renderQuizQuestion();
+          } else {
+            quizCard.classList.add("hidden");
+            document.getElementById("quiz-success-card").classList.remove("hidden");
+            launchConfetti();
+          }
+        }, 480);
+      } else {
+        renderMascot("shocked");
+        quizCard.classList.remove("animate-shake");
+        void quizCard.offsetWidth;
+        quizCard.classList.add("animate-shake");
+        const failModal = document.getElementById("modal-quiz-fail");
+        failModal.classList.remove("hidden");
+        failModal.classList.add("flex");
+      }
+    }
+
+    /* ============================================================
+       PHOTOBOOTH & LIGHTBOX LOGIC
+       ============================================================ */
+    function renderPhotobooth() {
+      const container = document.getElementById("photobooth-container");
+      flatPhotos = [];
+
+      container.innerHTML = CONFIG.moments
+        .map((strip, stripIdx) => {
+          const tilt = stripIdx % 2 === 0 ? "md:-rotate-1" : "md:rotate-1";
+          const framesHTML = strip.photos
+            .map((photo, frameIdx) => {
+              const globalIdx = flatPhotos.length;
+              flatPhotos.push(photo);
+              return `
+                <button
+                  data-photo-idx="${globalIdx}"
+                  class="photobooth-frame group relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-blush-200 bg-blush-50 shadow-sm focus:outline-none"
+                >
+                  ${createPhotoContent(photo.imageUrl, photo.title)}
+                  <!-- Subtle date stamp badge on each frame -->
+                  <span class="absolute top-2 right-2 text-[10px] font-semibold text-berry-900 bg-cream/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-blush-200 shadow-sm">
+                    #0${frameIdx + 1} • ${photo.date}
+                  </span>
+                  <div class="absolute inset-0 bg-berry-900/0 group-hover:bg-berry-900/20 transition flex items-end p-2">
+                    <span class="opacity-0 group-hover:opacity-100 transition text-[11px] font-semibold text-white bg-berry-900/80 px-2.5 py-0.5 rounded-full">
+                      View Memory ♥
+                    </span>
+                  </div>
+                </button>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="relative bg-white rounded-3xl p-4 sm:p-5 pb-6 shadow-polaroid border border-blush-200 transition-transform duration-300 ${tilt}">
+              <div class="washi-tape -top-3 left-1/2 -translate-x-1/2 ${stripIdx % 2 === 0 ? "-rotate-3" : "rotate-3"}"></div>
+              <!-- Decorative Pink Floral Corner Stickers -->
+              <svg class="pointer-events-none absolute -top-3 -left-3 w-10 h-10 text-blush-300 drop-shadow-sm z-10" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+                <circle cx="18" cy="10" r="5.5" />
+                <circle cx="26" cy="16" r="5.5" />
+                <circle cx="23" cy="25" r="5.5" />
+                <circle cx="13" cy="25" r="5.5" />
+                <circle cx="10" cy="16" r="5.5" />
+                <circle cx="18" cy="18" r="4" fill="#FFF7F9" />
+              </svg>
+              <svg class="pointer-events-none absolute -bottom-3 -right-3 w-9 h-9 text-blush-400/80 drop-shadow-sm z-10" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+                <circle cx="18" cy="10" r="5.5" />
+                <circle cx="26" cy="16" r="5.5" />
+                <circle cx="23" cy="25" r="5.5" />
+                <circle cx="13" cy="25" r="5.5" />
+                <circle cx="10" cy="16" r="5.5" />
+                <circle cx="18" cy="18" r="4" fill="#FFF7F9" />
+              </svg>
+              <!-- Strip Top Film Header -->
+              <div class="flex items-center justify-between text-[10px] font-bold tracking-widest uppercase text-roseDust mb-2.5 px-1">
+                <span>PHOTOBOOTH • PINK EDITION</span>
+                <span>♥♥♥♥</span>
+              </div>
+              <div class="flex flex-col gap-3">
+                ${framesHTML}
+              </div>
+              <div class="mt-4 pt-3 border-t border-dashed border-blush-200 flex items-center justify-between">
+                <span class="font-hand text-2xl text-berry-900 font-semibold">${strip.stripTitle}</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-blush-500">${strip.stripDate}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".photobooth-frame").forEach((btn) => {
+        btn.addEventListener("click", () => openLightbox(Number(btn.dataset.photoIdx)));
+      });
+    }
+
+    function openLightbox(idx) {
+      currentLightboxIndex = idx;
+      updateLightboxContent();
+      const modal = document.getElementById("modal-lightbox");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function updateLightboxContent() {
+      const photo = flatPhotos[currentLightboxIndex];
+      document.getElementById("lightbox-image-slot").innerHTML = createPhotoContent(
+        photo.imageUrl,
+        photo.title
+      );
+      document.getElementById("lightbox-date").textContent = photo.date;
+      document.getElementById("lightbox-index").textContent = `${currentLightboxIndex + 1} / ${flatPhotos.length}`;
+      document.getElementById("lightbox-title").textContent = photo.title;
+      document.getElementById("lightbox-caption").textContent = photo.caption;
+    }
+
+    /* ============================================================
+       LOVE NOTES POLAROID DECK LOGIC
+       ============================================================ */
+    function renderLoveNote() {
+      const note = CONFIG.loveNotes[noteIndex];
+      const flipCard = document.getElementById("polaroid-flip-card");
+      flipCard.classList.remove("is-flipped");
+
+      document.getElementById("note-counter").textContent = `${noteIndex + 1} / ${CONFIG.loveNotes.length}`;
+      document.getElementById("note-like-count").textContent = noteLikes[noteIndex] || 1;
+      document.getElementById("note-photo-slot").innerHTML = createPhotoContent(note.imageUrl, note.tag);
+      document.getElementById("note-title").textContent = note.title;
+      document.getElementById("note-message").textContent = note.message;
+      document.getElementById("note-secret").textContent = note.secretPS;
+      document.getElementById("note-tag").textContent = note.tag;
+
+      document.getElementById("notes-dots").innerHTML = CONFIG.loveNotes
+        .map(
+          (_, idx) =>
+            `<span class="h-2 rounded-full transition-all duration-300 ${
+              idx === noteIndex ? "w-6 bg-blush-500" : "w-2 bg-blush-200"
+            }"></span>`
+        )
+        .join("");
+
+      document.getElementById("btn-note-prev").disabled = noteIndex === 0;
+      const nextBtn = document.getElementById("btn-note-next");
+      const finalBox = document.getElementById("final-hug-box");
+
+      if (noteIndex === CONFIG.loveNotes.length - 1) {
+        nextBtn.textContent = "Return to Hub ♥";
+        finalBox.classList.remove("hidden");
+      } else {
+        nextBtn.textContent = "Continue →";
+        finalBox.classList.add("hidden");
+      }
+    }
+
+    function spawnFloatingHearts() {
+      const symbols = ["♥", "🩷", "💕", "✨"];
+      for (let i = 0; i < 16; i++) {
+        setTimeout(() => {
+          const el = document.createElement("span");
+          el.className = "floating-heart text-blush-500";
+          el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          el.style.left = `${8 + Math.random() * 84}vw`;
+          el.style.fontSize = `${18 + Math.random() * 18}px`;
+          el.style.setProperty("--dur", `${2.8 + Math.random() * 1.8}s`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 4800);
+        }, i * 75);
+      }
+    }
+
+    /* ============================================================
+       INITIALIZE APP ON LOAD
+       ============================================================ */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Populate static CONFIG texts
+      document.getElementById("landing-title").textContent = CONFIG.landing.title;
+      document.getElementById("landing-subtitle").textContent = CONFIG.landing.subtitle;
+      document.getElementById("landing-from").textContent = `Made with love, ${CONFIG.senderName}`;
+      document.getElementById("hub-greeting").textContent = `Hi, ${CONFIG.recipientName}`;
+      document.getElementById("hub-anniversary-tag").textContent = CONFIG.anniversaryTag;
+      document.getElementById("closing-line").textContent = CONFIG.closingLine;
+
+      // Populate Song section
+      document.getElementById("song-title").textContent = CONFIG.song.title;
+      document.getElementById("song-artist").textContent = CONFIG.song.artist;
+      document.getElementById("song-dedication").textContent = CONFIG.song.dedication;
+      initSpotifyPlayer();
+
+      // Render dynamic sections & start live relationship counter
+      renderQuizQuestion();
+      renderPhotobooth();
+      renderLoveNote();
+      startRelationshipCounter();
+
+      // Event Listeners: Navigation with Envelope Flap Opening Animation
+      document.getElementById("btn-open-surprise").addEventListener("click", () => {
+        const env = document.getElementById("landing-envelope");
+        if (env) env.classList.add("envelope-open");
+        setTimeout(() => {
+          showScreen("screen-quiz");
+        }, 420);
+      });
+
+      document.getElementById("btn-retry-quiz").addEventListener("click", () => {
+        const failModal = document.getElementById("modal-quiz-fail");
+        failModal.classList.add("hidden");
+        failModal.classList.remove("flex");
+        renderMascot("curious");
+      });
+
+      document.getElementById("btn-enter-hub").addEventListener("click", () => {
+        showScreen("screen-hub");
+      });
+
+      document.querySelectorAll(".hub-item").forEach((btn) => {
+        btn.addEventListener("click", () => showScreen(btn.dataset.target));
+      });
+
+      document.querySelectorAll(".btn-back-hub").forEach((btn) => {
+        btn.addEventListener("click", () => showScreen("screen-hub"));
+      });
+
+      // Lightbox controls
+      document.getElementById("btn-close-lightbox").addEventListener("click", () => {
+        const modal = document.getElementById("modal-lightbox");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+      document.getElementById("modal-lightbox").addEventListener("click", (e) => {
+        if (e.target.id === "modal-lightbox") {
+          e.target.classList.add("hidden");
+          e.target.classList.remove("flex");
+        }
+      });
+      document.getElementById("btn-lb-prev").addEventListener("click", () => {
+        currentLightboxIndex = (currentLightboxIndex - 1 + flatPhotos.length) % flatPhotos.length;
+        updateLightboxContent();
+      });
+      document.getElementById("btn-lb-next").addEventListener("click", () => {
+        currentLightboxIndex = (currentLightboxIndex + 1) % flatPhotos.length;
+        updateLightboxContent();
+      });
+
+      // Love Notes Polaroid Deck controls
+      document.getElementById("polaroid-flip-card").addEventListener("click", function () {
+        this.classList.toggle("is-flipped");
+      });
+      document.getElementById("btn-note-like").addEventListener("click", () => {
+        noteLikes[noteIndex] = (noteLikes[noteIndex] || 1) + 1;
+        document.getElementById("note-like-count").textContent = noteLikes[noteIndex];
+        spawnFloatingHearts();
+      });
+      document.getElementById("btn-note-prev").addEventListener("click", () => {
+        if (noteIndex > 0) {
+          noteIndex--;
+          renderLoveNote();
+        }
+      });
+      document.getElementById("btn-note-next").addEventListener("click", () => {
+        if (noteIndex < CONFIG.loveNotes.length - 1) {
+          noteIndex++;
+          renderLoveNote();
+        } else {
+          showScreen("screen-hub");
+        }
+      });
+      document.getElementById("btn-send-love").addEventListener("click", spawnFloatingHearts);
+    });
+  </script>
+</body>
+</html>
